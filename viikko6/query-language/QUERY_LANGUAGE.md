@@ -119,7 +119,7 @@ flowchart LR
     QB --> M["Builder-matcherit"]
     M -->|build| R["Matcher-olio"]
     R --> SM["Statistics.matches"]
-    SM -->|test(player)| F["Täsmäävät pelaajat"]
+    SM -->|test per player| F["Täsmäävät pelaajat"]
 ```
 
 Virheellinen tai tyhjä kysely aiheuttaa `ValueError`-poikkeuksen. Jos
