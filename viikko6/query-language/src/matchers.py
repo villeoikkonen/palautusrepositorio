@@ -65,3 +65,11 @@ class Or:
                 return True
 
         return False
+
+class QueryBuilder:
+    def __init__(self):
+        self._matchers = []
+
+    def build(self):
+        if not self._matchers:
+            return All()
