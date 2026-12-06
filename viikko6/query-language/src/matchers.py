@@ -78,6 +78,17 @@ class QueryBuilder:
         matcher = Builder.And(self._matcher, Builder.HasFewerThan(value, attr))
         return QueryBuilder(matcher)
 
+    def and_with(self, *matchers):
+        built_matchers = [self._matcher]
+        built_matchers.extend(
+            matcher.build() if isinstance(matcher, QueryBuilder) else matcher
+            for matcher in matchers
+        )
+        return QueryBuilder(Builder.And(*built_matchers))
+
+    def negate(self):
+        return QueryBuilder(Builder.Not(self._matcher))
+
     def one_of(self, *matchers):
         built_matchers = [
             matcher.build() if isinstance(matcher, QueryBuilder) else matcher
