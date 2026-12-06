@@ -67,13 +67,20 @@ class QueryBuilder:
         return self._matcher
     
     def plays_in(self, team):
-        self._matcher = Builder.And(self._matcher, Builder.PlaysIn(team))
-        return self
+        matcher = Builder.And(self._matcher, Builder.PlaysIn(team))
+        return QueryBuilder(matcher)
 
     def has_at_least(self, value, attr):
-        self._matcher = Builder.And(self._matcher, Builder.HasAtLeast(value, attr))
-        return self
+        matcher = Builder.And(self._matcher, Builder.HasAtLeast(value, attr))
+        return QueryBuilder(matcher)
 
     def has_fewer_than(self, value, attr):
-        self._matcher = Builder.And(self._matcher, Builder.HasFewerThan(value, attr))
-        return self
+        matcher = Builder.And(self._matcher, Builder.HasFewerThan(value, attr))
+        return QueryBuilder(matcher)
+
+    def one_of(self, *matchers):
+        built_matchers = [
+            matcher.build() if isinstance(matcher, QueryBuilder) else matcher
+            for matcher in matchers
+        ]
+        return QueryBuilder(Builder.Or(*built_matchers))
