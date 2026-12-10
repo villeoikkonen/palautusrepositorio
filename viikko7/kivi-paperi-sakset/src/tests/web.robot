@@ -1,0 +1,88 @@
+*** Settings ***
+Library           Browser
+Library           OperatingSystem
+Library           Process
+Suite Setup       Start Web App And Browser
+Suite Teardown    Terminate All Processes
+Test Setup        Open Game In Fresh Context
+Test Teardown     Close Context
+
+*** Variables ***
+${APP_URL}        http://127.0.0.1:5001
+${HEADLESS}       ${TRUE}
+${SERVER_LOG}     ${OUTPUT DIR}${/}web-server.log
+
+*** Test Cases ***
+Two Players Reveal Moves Only After Both Choose
+    Press Game Button    Ihmistä vastaan
+    Press Game Button    Kivi
+    Get Text    css=#move-title    ==    Pelaaja 2, valitse siirtosi
+    Get Element Count    text=Pelaajan 1 valinta:    ==    0
+    Score Should Be    0    Pelaaja 2    0    0
+
+    Press Game Button    Sakset
+    Round Choices Should Be    Kivi    Sakset
+    Get Text    text=Pelaaja 1 voitti kierroksen.    ==    Pelaaja 1 voitti kierroksen.
+    Score Should Be    1    Pelaaja 2    0    0
+    Get Text    css=#move-title    ==    Pelaaja 1, valitse siirtosi
+
+Basic AI Cycles Through Its Moves And Updates The Score
+    Press Game Button    Tekoälyä vastaan
+    Press Game Button    Kivi
+    Round Choices Should Be    Kivi    Paperi
+    Score Should Be    0    Tekoäly    1    0
+
+    Press Game Button    Kivi
+    Round Choices Should Be    Kivi    Sakset
+    Score Should Be    1    Tekoäly    1    0
+
+    Press Game Button    Kivi
+    Round Choices Should Be    Kivi    Kivi
+    Score Should Be    1    Tekoäly    1    1
+
+New Game Resets The Score And Improved AI
+    Press Game Button    Parannettua tekoälyä vastaan
+    Press Game Button    Kivi
+    Press Game Button    Paperi
+    Press Game Button    Paperi
+    Press Game Button    Paperi
+    Round Choices Should Be    Paperi    Sakset
+    Score Should Be    2    Tekoäly    1    1
+
+    Press Game Button    Uusi peli
+    Get Text    css=h2    ==    Valitse pelimuoto
+    Press Game Button    Parannettua tekoälyä vastaan
+    Score Should Be    0    Tekoäly    0    0
+    Get Element Count    text=Pelaajan 1 valinta:    ==    0
+    Press Game Button    Kivi
+    Round Choices Should Be    Kivi    Kivi
+    Score Should Be    0    Tekoäly    0    1
+
+*** Keywords ***
+Start Web App And Browser
+    ${python}=    Evaluate    sys.executable
+    Start Process    ${python}    ${CURDIR}${/}..${/}web.py
+    ...    stdout=${SERVER_LOG}    stderr=STDOUT
+    Wait Until Keyword Succeeds    5 s    100 ms    Web App Should Be Listening
+    New Browser    chromium    headless=${HEADLESS}
+
+Web App Should Be Listening
+    ${log}=    Get File    ${SERVER_LOG}
+    Should Contain    ${log}    Running on ${APP_URL}
+    Process Should Be Running
+
+Open Game In Fresh Context
+    New Context
+    New Page    ${APP_URL}
+
+Press Game Button
+    [Arguments]    ${label}
+    Click    text="${label}"
+
+Round Choices Should Be
+    [Arguments]    ${first}    ${second}
+    Get Text    text=Pelaajan 1 valinta:    ==    Pelaajan 1 valinta: ${first}. Vastustajan valinta: ${second}.
+
+Score Should Be
+    [Arguments]    ${first}    ${opponent}    ${second}    ${draws}
+    Get Text    css=#score-title + p    ==    Pelaaja 1: ${first} · ${opponent}: ${second} · Tasapelit: ${draws}
