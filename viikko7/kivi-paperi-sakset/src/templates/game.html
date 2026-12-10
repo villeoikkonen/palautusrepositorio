@@ -39,6 +39,33 @@
         button:hover { background: #10483d; }
         button:focus-visible { outline: 3px solid #996000; outline-offset: 3px; }
         section { margin: 1.25rem 0; }
+        .move-options, .round-choices {
+            display: grid;
+            gap: 0.5rem;
+        }
+        .move-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .move-card {
+            background: #f0f7f5;
+            border: 1px solid #a2bab4;
+            border-radius: 0.75rem;
+            color: #172e2a;
+            padding: 0.5rem;
+            text-align: center;
+        }
+        button.move-card { font-weight: 650; }
+        button.move-card:hover { background: #dceee9; border-color: #176253; }
+        .move-icon {
+            display: block;
+            height: auto;
+            margin: 0 auto 0.25rem;
+            max-width: 100%;
+        }
+        .round-choices {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin: 0 0 0.75rem;
+        }
+        .round-choices dt { font-size: 0.9rem; }
+        .round-choices dd { margin: 0; font-weight: 650; }
         .secondary {
             background: white;
             color: #176253;
@@ -66,7 +93,19 @@
                 <p>Pelaaja 1: {{ game.score.ekan_pisteet }} · {{ opponent }}: {{ game.score.tokan_pisteet }} · Tasapelit: {{ game.score.tasapelit }}</p>
                 {% if game.last_round %}
                     {% set first_move, second_move, winner = game.last_round %}
-                    <p>Pelaajan 1 valinta: {{ moves[first_move] }}. Vastustajan valinta: {{ moves[second_move] }}.</p>
+                    <h3 id="round-title">Viimeisin kierros</h3>
+                    <dl id="round-choices" class="round-choices" aria-labelledby="round-title">
+                        {% for player, move in [("Pelaaja 1", first_move), (opponent, second_move)] %}
+                            <div class="move-card">
+                                <dt>{{ player }}</dt>
+                                <dd>
+                                    <img class="move-icon" src="{{ url_for('static', filename='moves/' ~ move ~ '.svg') }}"
+                                         width="56" height="56" alt="">
+                                    {{ moves[move] }}
+                                </dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
                     <p>
                         {% if winner == 1 %}Pelaaja 1 voitti kierroksen.
                         {% elif winner == 2 %}{{ opponent }} voitti kierroksen.
@@ -85,10 +124,14 @@
                     {% else %}
                         <h2 id="move-title">Pelaaja 1, valitse siirtosi</h2>
                     {% endif %}
-                    <form class="buttons" method="post" action="{{ url_for('move') }}">
+                    <form class="move-options" method="post" action="{{ url_for('move') }}">
                         <input type="hidden" name="turn" value="{{ game.turn_token }}">
                         {% for move, label in moves.items() %}
-                            <button name="move" value="{{ move }}">{{ label }}</button>
+                            <button class="move-card" name="move" value="{{ move }}">
+                                <img class="move-icon" src="{{ url_for('static', filename='moves/' ~ move ~ '.svg') }}"
+                                     width="72" height="72" alt="">
+                                {{ label }}
+                            </button>
                         {% endfor %}
                     </form>
                 </section>

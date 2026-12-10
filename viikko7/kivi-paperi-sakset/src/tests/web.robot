@@ -15,13 +15,18 @@ ${SERVER_LOG}     ${OUTPUT DIR}${/}web-server.log
 *** Test Cases ***
 Two Players Reveal Moves Only After Both Choose
     Press Game Button    Ihmistä vastaan
+    FOR    ${move}    IN    k    p    s
+        Move Illustration Should Be Loaded    css=button[value="${move}"] img    ${move}
+    END
     Press Game Button    Kivi
     Get Text    css=#move-title    ==    Pelaaja 2, valitse siirtosi
-    Get Element Count    text=Pelaajan 1 valinta:    ==    0
+    Get Element Count    css=#round-choices    ==    0
     Score Should Be    0    Pelaaja 2    0    0
 
     Press Game Button    Sakset
     Round Choices Should Be    Kivi    Sakset
+    Move Illustration Should Be Loaded    css=#round-choices div:first-child img    k
+    Move Illustration Should Be Loaded    css=#round-choices div:last-child img    s
     Get Text    text=Pelaaja 1 voitti kierroksen.    ==    Pelaaja 1 voitti kierroksen.
     Score Should Be    1    Pelaaja 2    0    0
     Get Text    css=#move-title    ==    Pelaaja 1, valitse siirtosi
@@ -53,7 +58,7 @@ New Game Resets The Score And Improved AI
     Get Text    css=h2    ==    Valitse pelimuoto
     Press Game Button    Parannettua tekoälyä vastaan
     Score Should Be    0    Tekoäly    0    0
-    Get Element Count    text=Pelaajan 1 valinta:    ==    0
+    Get Element Count    css=#round-choices    ==    0
     Press Game Button    Kivi
     Round Choices Should Be    Kivi    Kivi
     Score Should Be    0    Tekoäly    0    1
@@ -94,11 +99,17 @@ Open Game In Fresh Context
 
 Press Game Button
     [Arguments]    ${label}
-    Click    text="${label}"
+    Click    css=button:text-is("${label}")
 
 Round Choices Should Be
     [Arguments]    ${first}    ${second}
-    Get Text    text=Pelaajan 1 valinta:    ==    Pelaajan 1 valinta: ${first}. Vastustajan valinta: ${second}.
+    Get Text    css=#round-choices div:first-child dd    ==    ${first}
+    Get Text    css=#round-choices div:last-child dd    ==    ${second}
+
+Move Illustration Should Be Loaded
+    [Arguments]    ${selector}    ${move}
+    Get Attribute    ${selector}    src    ==    /static/moves/${move}.svg
+    Get Property    ${selector}    naturalWidth    >    ${0}
 
 Score Should Be
     [Arguments]    ${first}    ${opponent}    ${second}    ${draws}
