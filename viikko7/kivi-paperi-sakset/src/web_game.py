@@ -12,7 +12,8 @@ MODES = {
 }
 
 MOVES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-WINS_TO_FINISH = 5
+WINS_TO_FINISH = 3
+DIFFERENTIAL_TO_FINISH = 2
 
 
 class WebGame:
@@ -30,9 +31,9 @@ class WebGame:
 
     @property
     def match_winner(self):
-        if self.score.ekan_pisteet >= WINS_TO_FINISH:
+        if self.score.ekan_pisteet >= WINS_TO_FINISH and self.score.ekan_pisteet - self.score.tokan_pisteet >= DIFFERENTIAL_TO_FINISH:
             return 1
-        if self.score.tokan_pisteet >= WINS_TO_FINISH:
+        if self.score.tokan_pisteet >= WINS_TO_FINISH and self.score.tokan_pisteet - self.score.ekan_pisteet >= DIFFERENTIAL_TO_FINISH:
             return 2
         return None
 
