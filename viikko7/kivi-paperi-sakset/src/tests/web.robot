@@ -63,16 +63,16 @@ New Game Resets The Score And Improved AI
     Round Choices Should Be    Kivi    Kivi
     Score Should Be    0    Tekoäly    0    1
 
-The Fifth Win Ends The Match
+Three Wins With A Two-Win Lead Ends The Match
     Press Game Button    Tekoälyä vastaan
-    FOR    ${move}    IN    Kivi    Paperi    Sakset    Kivi
-        Press Game Button    ${move}
-    END
-    Score Should Be    0    Tekoäly    4    0
+    Press Game Button    Kivi
+    Press Game Button    Paperi
+    Score Should Be    0    Tekoäly    2    0
     Get Element Count    css=#match-result    ==    0
 
     Press Game Button    Paperi
-    Score Should Be    0    Tekoäly    5    0
+    Press Game Button    Kivi
+    Score Should Be    1    Tekoäly    3    0
     Get Text    css=#match-result    ==    Tekoäly voitti pelin!
     Get Element Count    css=button[name="move"]    ==    0
 

@@ -8,17 +8,24 @@ from web_game import WebGame
 
 
 class WebGameTest(unittest.TestCase):
-    def test_either_player_can_win_the_match_and_end_play(self):
+    def test_either_player_needs_three_wins_and_a_two_win_lead(self):
         for first, second, winner in (("k", "s", 1), ("s", "k", 2)):
             with self.subTest(winner=winner):
                 game = WebGame("a")
-                for _ in range(4):
-                    game.play(first)
-                    game.play(second)
-
-                game.play("p")
-                game.play("p")
-                self.assertIsNone(game.match_winner)
+                winning_round = (first, second)
+                losing_round = (second, first)
+                # The eventual winner leads 2–0, then 3–2. Neither score ends the match.
+                for first_move, second_move in (
+                    winning_round,
+                    winning_round,
+                    losing_round,
+                    losing_round,
+                    winning_round,
+                    ("p", "p"),
+                ):
+                    game.play(first_move)
+                    game.play(second_move)
+                    self.assertIsNone(game.match_winner)
                 self.assertEqual(game.score.tasapelit, 1)
 
                 game.play(first)
@@ -27,7 +34,7 @@ class WebGameTest(unittest.TestCase):
                 self.assertEqual(game.match_winner, winner)
                 self.assertEqual(
                     (game.score.ekan_pisteet, game.score.tokan_pisteet),
-                    (5, 0) if winner == 1 else (0, 5),
+                    (4, 2) if winner == 1 else (2, 4),
                 )
 
                 final_turn = game.turn_token
@@ -37,7 +44,8 @@ class WebGameTest(unittest.TestCase):
                 self.assertEqual(game.last_round, (first, second, winner))
 
     def test_ai_modes_match_cli_moves_and_scores(self):
-        moves = "kskspspkkpkkssss"
+        # Keep the score close so both web games play the entire CLI sequence.
+        moves = "spksppkpppksksps"
         cli = Path(__file__).resolve().parents[1] / "index.py"
 
         for mode in ("b", "c"):
