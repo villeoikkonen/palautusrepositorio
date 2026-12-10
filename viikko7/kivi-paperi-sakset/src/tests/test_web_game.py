@@ -45,7 +45,7 @@ class WebGameTest(unittest.TestCase):
 
     def test_ai_modes_match_cli_moves_and_scores(self):
         # Keep the score close so both web games play the entire CLI sequence.
-        moves = "spksppkpppksksps"
+        moves = "pksksppsksskpssk"
         cli = Path(__file__).resolve().parents[1] / "index.py"
 
         for mode in ("b", "c"):
