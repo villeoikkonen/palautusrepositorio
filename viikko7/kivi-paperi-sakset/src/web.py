@@ -3,7 +3,7 @@ from threading import Lock
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 
-from web_game import MODES, MOVES, WebGame
+from web_game import MODES, MOVES, WINS_TO_FINISH, WebGame
 
 
 app = Flask(__name__)
@@ -19,7 +19,9 @@ def index():
         session["browser_id"] = token_urlsafe(16)
     with games_lock:
         game = games.get(session["browser_id"])
-        return render_template("game.html", game=game, modes=MODES, moves=MOVES)
+        return render_template(
+            "game.html", game=game, modes=MODES, moves=MOVES, wins_to_finish=WINS_TO_FINISH
+        )
 
 
 @app.post("/start")

@@ -49,6 +49,7 @@
 <body>
     <main>
         <h1>Kivi, paperi, sakset</h1>
+        <p>Peli päättyy, kun jompikumpi voittaa {{ wins_to_finish }} kierrosta.</p>
         {% if game is none %}
             <h2>Valitse pelimuoto</h2>
             <form class="buttons" method="post" action="{{ url_for('start') }}">
@@ -58,6 +59,7 @@
             </form>
         {% else %}
             {% set opponent = "Pelaaja 2" if game.mode == "a" else "Tekoäly" %}
+            {% set match_winner = game.match_winner %}
             <p>{{ modes[game.mode] }}</p>
             <section aria-labelledby="score-title">
                 <h2 id="score-title">Pelitilanne</h2>
@@ -73,20 +75,24 @@
                     </p>
                 {% endif %}
             </section>
-            <section aria-labelledby="move-title">
-                {% if game.pending_move is not none %}
-                    <h2 id="move-title">Pelaaja 2, valitse siirtosi</h2>
-                    <p>Anna laite pelaajalle 2. Pelaajan 1 valinta paljastuu vasta kierroksen lopussa.</p>
-                {% else %}
-                    <h2 id="move-title">Pelaaja 1, valitse siirtosi</h2>
-                {% endif %}
-                <form class="buttons" method="post" action="{{ url_for('move') }}">
-                    <input type="hidden" name="turn" value="{{ game.turn_token }}">
-                    {% for move, label in moves.items() %}
-                        <button name="move" value="{{ move }}">{{ label }}</button>
-                    {% endfor %}
-                </form>
-            </section>
+            {% if match_winner is not none %}
+                <h2 id="match-result">{{ "Pelaaja 1" if match_winner == 1 else opponent }} voitti pelin!</h2>
+            {% else %}
+                <section aria-labelledby="move-title">
+                    {% if game.pending_move is not none %}
+                        <h2 id="move-title">Pelaaja 2, valitse siirtosi</h2>
+                        <p>Anna laite pelaajalle 2. Pelaajan 1 valinta paljastuu vasta kierroksen lopussa.</p>
+                    {% else %}
+                        <h2 id="move-title">Pelaaja 1, valitse siirtosi</h2>
+                    {% endif %}
+                    <form class="buttons" method="post" action="{{ url_for('move') }}">
+                        <input type="hidden" name="turn" value="{{ game.turn_token }}">
+                        {% for move, label in moves.items() %}
+                            <button name="move" value="{{ move }}">{{ label }}</button>
+                        {% endfor %}
+                    </form>
+                </section>
+            {% endif %}
             <form method="post" action="{{ url_for('reset') }}">
                 <input type="hidden" name="turn" value="{{ game.turn_token }}">
                 <button class="secondary">Uusi peli</button>

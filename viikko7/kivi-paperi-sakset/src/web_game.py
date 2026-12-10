@@ -12,6 +12,7 @@ MODES = {
 }
 
 MOVES = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+WINS_TO_FINISH = 5
 
 
 class WebGame:
@@ -27,7 +28,18 @@ class WebGame:
         elif mode == "c":
             self.ai = TekoalyParannettu(10)
 
+    @property
+    def match_winner(self):
+        if self.score.ekan_pisteet >= WINS_TO_FINISH:
+            return 1
+        if self.score.tokan_pisteet >= WINS_TO_FINISH:
+            return 2
+        return None
+
     def play(self, move):
+        if self.match_winner is not None:
+            return
+
         self.turn_token = token_urlsafe(16)
         if self.ai is None:
             if self.pending_move is None:
