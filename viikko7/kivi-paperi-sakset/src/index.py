@@ -4,6 +4,12 @@ from kps_parempi_tekoaly import KPSParempiTekoaly
 
 
 def main():
+    pelit = {
+        "a": KPSPelaajaVsPelaaja,
+        "b": KPSTekoaly,
+        "c": KPSParempiTekoaly,
+    }
+
     while True:
         print("Valitse pelataanko"
               "\n (a) Ihmistä vastaan"
@@ -13,30 +19,15 @@ def main():
               )
 
         vastaus = input()
-
-        if vastaus.endswith("a"):
-            print(
-                "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
-            )
-
-            kaksinpeli = KPSPelaajaVsPelaaja()
-            kaksinpeli.pelaa()
-        elif vastaus.endswith("b"):
-            print(
-                "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
-            )
-
-            yksinpeli = KPSTekoaly()
-            yksinpeli.pelaa()
-        elif vastaus.endswith("c"):
-            print(
-                "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
-            )
-
-            haastava_yksinpeli = KPSParempiTekoaly()
-            haastava_yksinpeli.pelaa()
-        else:
+        peliluokka = pelit.get(vastaus[-1:])
+        if peliluokka is None:
             break
+
+        print(
+            "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
+        )
+        peli = peliluokka()
+        peli.pelaa()
 
 
 if __name__ == "__main__":
