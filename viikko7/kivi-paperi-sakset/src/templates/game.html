@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi, sakset</title>
+    <style>
+        body {
+            background: #f0f5f4;
+            color: #172e2a;
+            font: 1.1rem/1.5 system-ui, sans-serif;
+            margin: 0;
+        }
+        main {
+            background: white;
+            border: 1px solid #c6d9d4;
+            border-radius: 1rem;
+            margin: 2rem auto;
+            max-width: 34rem;
+            padding: clamp(1rem, 5vw, 2rem);
+            width: calc(100% - 2rem);
+            box-sizing: border-box;
+        }
+        h1, h2, p { margin: 0 0 0.75rem; }
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        button {
+            background: #176253;
+            border: 1px solid #176253;
+            border-radius: 0.5rem;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+            padding: 0.45rem 0.8rem;
+        }
+        button:hover { background: #10483d; }
+        button:focus-visible { outline: 3px solid #996000; outline-offset: 3px; }
+        section { margin: 1.25rem 0; }
+        .secondary {
+            background: white;
+            color: #176253;
+        }
+        .secondary:hover { background: #e4f0ed; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Kivi, paperi, sakset</h1>
+        {% if game is none %}
+            <h2>Valitse pelimuoto</h2>
+            <form class="buttons" method="post" action="{{ url_for('start') }}">
+                {% for mode, label in modes.items() %}
+                    <button name="mode" value="{{ mode }}">{{ label }}</button>
+                {% endfor %}
+            </form>
+        {% else %}
+            {% set opponent = "Pelaaja 2" if game.mode == "a" else "Tekoäly" %}
+            <p>{{ modes[game.mode] }}</p>
+            <section aria-labelledby="score-title">
+                <h2 id="score-title">Pelitilanne</h2>
+                <p>Pelaaja 1: {{ game.score.ekan_pisteet }} · {{ opponent }}: {{ game.score.tokan_pisteet }} · Tasapelit: {{ game.score.tasapelit }}</p>
+                {% if game.last_round %}
+                    {% set first_move, second_move, winner = game.last_round %}
+                    <p>Pelaajan 1 valinta: {{ moves[first_move] }}. Vastustajan valinta: {{ moves[second_move] }}.</p>
+                    <p>
+                        {% if winner == 1 %}Pelaaja 1 voitti kierroksen.
+                        {% elif winner == 2 %}{{ opponent }} voitti kierroksen.
+                        {% else %}Kierros päättyi tasapeliin.
+                        {% endif %}
+                    </p>
+                {% endif %}
+            </section>
+            <section aria-labelledby="move-title">
+                {% if game.pending_move is not none %}
+                    <h2 id="move-title">Pelaaja 2, valitse siirtosi</h2>
+                    <p>Anna laite pelaajalle 2. Pelaajan 1 valinta paljastuu vasta kierroksen lopussa.</p>
+                {% else %}
+                    <h2 id="move-title">Pelaaja 1, valitse siirtosi</h2>
+                {% endif %}
+                <form class="buttons" method="post" action="{{ url_for('move') }}">
+                    <input type="hidden" name="turn" value="{{ game.turn_token }}">
+                    {% for move, label in moves.items() %}
+                        <button name="move" value="{{ move }}">{{ label }}</button>
+                    {% endfor %}
+                </form>
+            </section>
+            <form method="post" action="{{ url_for('reset') }}">
+                <input type="hidden" name="turn" value="{{ game.turn_token }}">
+                <button class="secondary">Uusi peli</button>
+            </form>
+        {% endif %}
+    </main>
+</body>
+</html>
