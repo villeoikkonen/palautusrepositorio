@@ -1,7 +1,16 @@
 {
-  : https://opencode.ai/config.json,
-  permission: {
-    bash: ask,
-    edit: ask
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" }
+  ],
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest", "--browser", "chromium"]
+      }
+    }
   }
 }
+

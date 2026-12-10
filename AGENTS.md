@@ -10,6 +10,7 @@
 - Run and test the login app on port 5001 instead of Flask's default 5000. The suite runner waits for HTTP 200 without a timeout, runs the suites headlessly, then kills the processes `lsof` finds on port 5001. Make sure that port is free first.
 - For one login suite, start Flask with `uv run python src/index.py`, run `uv run robot --variable HEADLESS:true src/tests/register.robot` in a second shell from the same directory (or substitute `login.robot` or `home.robot`), then stop Flask.
 - `viikko3/hello-robot`: `uv run robot src/tests` exercises `CounterLibrary.py` directly; no browser or server setup is needed.
+- `viikko7/kivi-paperi-sakset`: `uv run robot --outputdir browser src/tests/web.robot` manages its own Flask process on port 5001. See the assignment's `README.md` for Chromium setup and headed runs.
 
 ## Assignment-specific checks
 
@@ -17,4 +18,4 @@
 - `viikko4/verkkokauppa`: `uv run pytest src/tests/kauppa_test.py` tests the shop components directly with mocks. `src/index.py` wires them together for the demo.
 - `viikko4/tdd-ostoskori`: focus with `uv run pytest src/tests/ostoskori_test.py`. Keep fixes minimal and leave `src/ostos.py`, `src/tuote.py`, and the tests alone unless explicitly asked.
 - `viikko6/query-language`: run `PYTHONPATH=src uv run python -m unittest discover -s src/tests -v`. This uses a stub reader; the CLI fetches live NHL data. `QUERY_LANGUAGE.md` documents the parser grammar and matcher integration.
-- `viikko7/kivi-paperi-sakset` has no checked-in tests. Smoke-test through `uv run python src/index.py`: `a`/`b`/`c` select the mode, `k`/`p`/`s` are valid moves, and an invalid move ends the game and returns to the menu.
+- `viikko7/kivi-paperi-sakset`: `uv run python src/web.py` starts the web UI on port 5001; keep the login app stopped while using it. The CLI remains `uv run python src/index.py`. Run `PYTHONPATH=src uv run python -m unittest discover -s src/tests` to compare web and CLI game behavior.

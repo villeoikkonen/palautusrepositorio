@@ -76,7 +76,8 @@
 <body>
     <main>
         <h1>Kivi, paperi, sakset</h1>
-        <p>Peli päättyy, kun jompikumpi voittaa {{ wins_to_finish }} kierrosta.</p>
+        <p>Peli päättyy, kun jompikumpi on voittanut vähintään {{ wins_to_finish }} kierrosta
+            ja johtaa vähintään {{ differential_to_finish }} kierrosvoitolla.</p>
         {% if game is none %}
             <h2>Valitse pelimuoto</h2>
             <form class="buttons" method="post" action="{{ url_for('start') }}">
